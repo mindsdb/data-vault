@@ -107,7 +107,7 @@ class TestAgent(BaseExecutorDummyML):
 
         config["knowledge_bases"]["disable_autobatch"] = True
 
-    @patch("pydantic_ai.providers.openai.AsyncOpenAI")
+    @patch("pydantic_ai.providers._openai_compatible.AsyncOpenAI")
     def test_openai_provider(self, mock_openai):
         # test response
         set_openai_completion(mock_openai, action_response(text="hi"), add_planning=False)
@@ -164,7 +164,7 @@ class TestAgent(BaseExecutorDummyML):
         assert len(ret) == 0
 
     @patch("mindsdb.utilities.config.Config.get")
-    @patch("pydantic_ai.providers.openai.AsyncOpenAI")
+    @patch("pydantic_ai.providers._openai_compatible.AsyncOpenAI")
     def test_agent_with_default_llm_params(self, mock_openai, mock_config_get):
         # Mock the config.get method to return default LLM parameters
         def config_get_side_effect(key, default=None):
@@ -244,7 +244,7 @@ class TestAgent(BaseExecutorDummyML):
         assert mock_openai().chat.completions.create.call_args_list[-1][1]["model"] == "gpt-4o"  # from agent
 
     @pytest.mark.skipif(sys.platform == "darwin", reason="Fails on macOS")
-    @patch("pydantic_ai.providers.openai.AsyncOpenAI")
+    @patch("pydantic_ai.providers._openai_compatible.AsyncOpenAI")
     def test_agent_stream(self, mock_openai):
         set_openai_completion(mock_openai, action_response(text="hi"), add_planning=False)
         self.run_sql("""
@@ -287,7 +287,7 @@ class TestAgent(BaseExecutorDummyML):
         self.run_sql(f"drop database {db_name}")
 
     @patch("mindsdb.interfaces.knowledge_base.controller.LLMClient")
-    @patch("pydantic_ai.providers.openai.AsyncOpenAI")
+    @patch("pydantic_ai.providers._openai_compatible.AsyncOpenAI")
     def test_agent_retrieval(self, mock_openai, mock_embedding):
         set_embedding(mock_embedding)
 
@@ -350,7 +350,7 @@ class TestAgent(BaseExecutorDummyML):
         self._drop_kb_storage(vector_table_name)
 
     # should not be possible to drop demo agent
-    @patch("pydantic_ai.providers.openai.AsyncOpenAI")
+    @patch("pydantic_ai.providers._openai_compatible.AsyncOpenAI")
     def test_drop_demo_agent(self, mock_openai):
         """should not be possible to drop demo agent"""
         from mindsdb.api.executor.exceptions import ExecutorException
@@ -375,7 +375,7 @@ class TestAgent(BaseExecutorDummyML):
         with pytest.raises(ExecutorException):
             self.run_sql("drop agent my_demo_agent")
 
-    @patch("pydantic_ai.providers.openai.AsyncOpenAI")
+    @patch("pydantic_ai.providers._openai_compatible.AsyncOpenAI")
     def test_agent_default_prompt_template(self, mock_openai):
         """Test that agents work correctly with default prompt templates in different modes"""
 
@@ -414,7 +414,7 @@ class TestAgent(BaseExecutorDummyML):
         ret = self.run_sql("select * from default_retrieval_agent where question = 'test question'")
         assert agent_response in ret.answer[0]
 
-    @patch("pydantic_ai.providers.openai.AsyncOpenAI")
+    @patch("pydantic_ai.providers._openai_compatible.AsyncOpenAI")
     @patch("mindsdb.interfaces.knowledge_base.controller.LLMClient")
     def test_agent_permissions(self, mock_embedding, mock_openai):
         set_embedding(mock_embedding)
@@ -534,7 +534,7 @@ class TestAgent(BaseExecutorDummyML):
         self.run_sql("drop knowledge base kb_hide")
         self._drop_kb_storage(vector_table_name)
 
-    @patch("pydantic_ai.providers.openai.AsyncOpenAI")
+    @patch("pydantic_ai.providers._openai_compatible.AsyncOpenAI")
     @patch("mindsdb.interfaces.knowledge_base.controller.LLMClient")
     def test_agent_new_syntax(self, mock_embedding, mock_openai):
         set_embedding(mock_embedding)
@@ -664,7 +664,7 @@ class TestAgent(BaseExecutorDummyML):
         self.run_sql("drop knowledge base kb2")
         self._drop_kb_storage(vector_table_name)
 
-    @patch("pydantic_ai.providers.openai.AsyncOpenAI")
+    @patch("pydantic_ai.providers._openai_compatible.AsyncOpenAI")
     @patch("mindsdb.interfaces.knowledge_base.controller.LLMClient")
     def test_agent_accept_wrong_quoting(self, mock_embedding, mock_openai):
         set_embedding(mock_embedding)
@@ -714,7 +714,7 @@ class TestAgent(BaseExecutorDummyML):
         self.run_sql("drop knowledge base kb1")
         self._drop_kb_storage(vector_table_name)
 
-    @patch("pydantic_ai.providers.openai.AsyncOpenAI")
+    @patch("pydantic_ai.providers._openai_compatible.AsyncOpenAI")
     @patch("mindsdb.integrations.handlers.postgres_handler.Handler")
     def test_3_part_table(self, mock_pg, mock_openai):
         df = get_dataset_planets()
@@ -750,7 +750,7 @@ class TestAgent(BaseExecutorDummyML):
         assert "Moon" in mock_openai.agent_calls[3]
         assert "Moon" in mock_openai.agent_calls[4]
 
-    @patch("pydantic_ai.providers.openai.AsyncOpenAI")
+    @patch("pydantic_ai.providers._openai_compatible.AsyncOpenAI")
     @patch("mindsdb.interfaces.agents.pydantic_ai_agent.PydanticAIAgent._get_completion_stream")
     def test_agent_query_param_override(self, mock_get_completion, mock_openai):
         """

@@ -1,11 +1,11 @@
 openai<3.0.0,>=2.11.0
 
 # When using agents, some LLMs may require the 'transformers' library (like Ollama):
-transformers==5.5.0
+transformers==5.27.0
 
 # Required for KB
 mindsdb-evaluator == 0.0.21
-mcp~=1.26.0 # Required for MCP server
+mcp~=1.30.0 # Required for MCP server
 
 # A2A requirements
 httpx==0.28.1
